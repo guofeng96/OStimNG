@@ -121,6 +121,16 @@ namespace util {
         return path;
     }
 
+    std::optional<fs::path> favorites_path() {
+        auto path = ostim_path();
+        if (!path) {
+            return std::nullopt;
+        }
+
+        *path /= "favorites.json"sv;
+        return path;
+    }
+
     std::optional<fs::path> ui_settings_path() {
         auto path = ostim_path();
         if (!path) {

@@ -1,5 +1,7 @@
 #include "EventListener.h"
 
+#include "Favorites/Favorites.h"
+
 #include "Core/ThreadStarter/DebugNPCThreadStarter.h"
 #include "Core/ThreadStarter/ThreadBuilder.h"
 #include "Core/ThreadStarter/ThreadStarter.h"
@@ -178,6 +180,10 @@ namespace Events {
                 UI::UIState::GetSingleton()->ToggleActiveMenu(UI::kSearchMenu);
             } else if (keyCode == MCM::MCMTable::keyHideUI()) {
                 UI::UIState::GetSingleton()->HandleControl(UI::Controls::KEY_HIDE);
+            } else if (keyCode == Favorites::getToggleKey()) {
+                if (bEvent->IsDown()) {
+                    Favorites::toggleCurrent();
+                }
             }
         }
 

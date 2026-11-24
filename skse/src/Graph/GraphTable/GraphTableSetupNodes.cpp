@@ -1,5 +1,7 @@
 #include "Graph/GraphTable.h"
 
+#include "Favorites/FavoritesImpl.h"
+
 #include "Furniture/FurnitureTable.h"
 #include "Game/LocaleManager.h"
 #include "Util/JsonFileLoader.h"
@@ -479,5 +481,7 @@ namespace Graph {
         });
 
         GraphTable::addNavigations(navigations);
+
+        Favorites::setup();
     }
 }

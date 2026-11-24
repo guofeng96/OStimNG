@@ -1,5 +1,7 @@
 #include "Thread.h"
 
+#include "Favorites/Favorites.h"
+
 #include "ThreadManager.h"
 
 #include "Furniture/FurnitureTable.h"
@@ -206,6 +208,10 @@ namespace Threading {
             }
         }
         m_currentNode = a_node;
+
+        if (playerThread) {
+            Favorites::onNodeChanged(a_node);
+        }
 
         for (auto& [position, actor] : m_actors) {
             // --- excitement calculation --- //

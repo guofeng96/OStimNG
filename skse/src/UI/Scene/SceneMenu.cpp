@@ -1,4 +1,5 @@
 #include "UI/Scene/SceneMenu.h"
+#include "Favorites/Favorites.h"
 
 #include <Graph/GraphTable.h>
 
@@ -116,6 +117,18 @@ namespace UI::Scene {
             RE::GFxValue optionBoxes;
             GetOptionBoxes(optionBoxes);
             optionBoxes.Invoke("AssignData", nullptr, &menuValues, 1);
+
+            std::vector<std::string> optionIds;
+            optionIds.reserve(menuData.options.size());
+            for (auto& option : menuData.options) {
+                optionIds.push_back(option.nodeId);
+            }
+            int selectIndex = Favorites::consumePendingSelection(optionIds);
+            if (selectIndex >= 0) {
+                RE::GFxValue selectValue{ static_cast<double>(selectIndex) };
+                optionBoxes.Invoke("HighlightOption", nullptr, &selectValue, 1);
+                logger::info("favorites: highlight option {} of {}", selectIndex, menuData.options.size());
+            }
         });
     }
 
@@ -129,13 +142,25 @@ namespace UI::Scene {
         } else {
             std::vector<Trait::ActorCondition> conditions = state->currentThread->getActorConditions();
 
+            bool inFavoritesHub = Favorites::isFavoritesHub(currentNode);
+
             for (auto& nav : currentNode->navigations) {
                 if (nav.fulfilledBy(conditions) &&
                     state->currentThread->getFurnitureType()->isChildOf(nav.nodes.back()->furnitureType)) {
+                    Graph::Node* target = nav.nodes.back();
+                    std::string title = target->scene_name;
+                    std::string border = nav.border;
+
+                    // mark animations that are already in the favorites list
+                    if (!inFavoritesHub && !Favorites::isSymbolIcon(nav.icon) && Favorites::isFavorite(target->scene_id)) {
+                        title = "* " + title;
+                        border = "00ff00";
+                    }
+
                     menuData.options.push_back({.nodeId = nav.nodes.front()->scene_id,
-                                                .title = nav.nodes.back()->scene_name,
+                                                .title = title,
                                                 .imagePath = nav.icon,
-                                                .border = nav.border,
+                                                .border = border,
                                                 .description = nav.getDescription(state->currentThread)});
                 }
             }

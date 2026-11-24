@@ -625,13 +625,15 @@ namespace Threading {
             isStopping = true;
 
             std::thread fadeThread = std::thread([&] {
+                // hold the screen black long enough that the camera is fully back in its
+                // normal position before the fade-in starts
                 GameAPI::GameCamera::fadeToBlack(1);
-                std::this_thread::sleep_for(std::chrono::milliseconds(700));
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
                 Thread* thread = ThreadManager::GetSingleton()->getPlayerThread();
                 if (thread) {
                     thread->stop();
                 }
-                std::this_thread::sleep_for(std::chrono::milliseconds(550));
+                std::this_thread::sleep_for(std::chrono::milliseconds(1300));
                 GameAPI::GameCamera::fadeFromBlack(1);
             });
             fadeThread.detach();

@@ -191,10 +191,12 @@ namespace Threading {
         logger::info("starting scene");
         if (MCM::MCMTable::useFades()) {
             std::thread fadeThread = std::thread([params] {
+                // keep the screen black until the scene camera, FOV and actor alignment
+                // have all settled, otherwise the fade-in reveals a jumping camera
                 GameAPI::GameCamera::fadeToBlack(1);
-                std::this_thread::sleep_for(std::chrono::milliseconds(700));
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
                 GameAPI::Game::runSynced([params] { ThreadManager::GetSingleton()->startThread(params); });
-                std::this_thread::sleep_for(std::chrono::milliseconds(550));
+                std::this_thread::sleep_for(std::chrono::milliseconds(1300));
                 GameAPI::GameCamera::fadeFromBlack(1);
             });
             fadeThread.detach();

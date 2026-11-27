@@ -188,6 +188,23 @@ namespace GameAPI {
         }
     }
 
+    bool GameActor::isExcludedFromWeaponRemoval(RE::TESForm* item) {
+        if (!item) {
+            return false;
+        }
+
+        const auto file = item->GetFile();
+        if (!file) {
+            return false;
+        }
+
+        // Weapons from these plugins must keep their equipped state through a scene: they rely
+        // on their own OnEquipped/OnUnequipped script state (e.g. the Barrett rifle's firing
+        // spell and magazine counter), which a forced unequip/re-equip would corrupt.
+        const auto name = file->GetFilename();
+        return _stricmp(name.data(), "Baliete.esp") == 0 || _stricmp(name.data(), "Baliete.esl") == 0;
+    }
+
     GameWeaponry GameActor::getWeaponry() const {
         GameWeaponry weaponry;
 
@@ -203,13 +220,13 @@ namespace GameAPI {
         RE::TESForm* leftHand = form->GetEquippedObject(true);
         RE::TESAmmo* ammo = form->GetCurrentAmmo();
 
-        if (rightHand) {
+        if (rightHand && !isExcludedFromWeaponRemoval(rightHand)) {
             UnequipItem(nullptr, 0, form, rightHand, false, false);
         }
-        if (leftHand) {
+        if (leftHand && !isExcludedFromWeaponRemoval(leftHand)) {
             UnequipItem(nullptr, 0, form, leftHand, false, false);
         }
-        if (ammo) {
+        if (ammo && !isExcludedFromWeaponRemoval(ammo)) {
             UnequipItem(nullptr, 0, form, ammo, false, false);
         }
     }

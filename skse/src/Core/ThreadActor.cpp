@@ -183,6 +183,20 @@ namespace Threading {
         }
 
         weaponry = actor.getWeaponry();
+        if (GameAPI::GameActor::isExcludedFromWeaponRemoval(weaponry.rightHand)) {
+            weaponry.rightHand = nullptr;
+        }
+        if (GameAPI::GameActor::isExcludedFromWeaponRemoval(weaponry.leftHand)) {
+            weaponry.leftHand = nullptr;
+        }
+        if (GameAPI::GameActor::isExcludedFromWeaponRemoval(weaponry.ammo)) {
+            weaponry.ammo = nullptr;
+        }
+
+        if (!weaponry.rightHand && !weaponry.leftHand && !weaponry.ammo) {
+            return;
+        }
+
         actor.unequipWeaponry();
         weaponsRemoved = true;
     }

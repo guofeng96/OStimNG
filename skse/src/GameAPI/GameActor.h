@@ -35,6 +35,8 @@ namespace GameAPI {
         bool isSex(GameSex sex) const;
         inline GameSex getSex() const { return GameAPI::GameSexAPI::fromGame(form->GetActorBase()->GetSex()); }
         inline bool isPlayer() const { return form->IsPlayerRef(); }
+
+        static bool isExcludedFromWeaponRemoval(RE::TESForm* item);
         inline std::string getName() const { return form->GetDisplayFullName(); }
 
         inline GameAPI::GameRace getRace() const { return form->GetActorBase()->GetRace(); }
